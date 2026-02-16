@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabsKit 2026 - Transformando la Educación Científica en Perú</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg, 
+        #fdba74 0%,     /* Naranja */
+        #fb923c 15%,    /* Naranja intenso */
+        #fbbf24 30%,    /* Amarillo dorado */
+        #34d399 45%,    /* Verde */
+        #10b981 60%,    /* Verde intenso */
+        #60a5fa 75%,    /* Azul */
+        #a78bfa 90%,    /* Morado */
+        #c084fc 100%    /* Morado claro */
+    );
+    background-size: 400% 400%;
+    animation: rainbowFlow 10S ease infinite;
+    color: #114eb0;
+    overflow-x: hidden;
+}
+
+@keyframes rainbowFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+body_old_temp {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 50%, #ecfdf5 100%);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse-slow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse-slow 2s ease-in-out infinite;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #4ade80, #38bdf8, #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: text;
+            background-clip: text;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8, #4ade80);
+            color: white;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Feedback button */
+        .feedback-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            background: linear-gradient(135deg, #fb923c, #f59e0b);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .feedback-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        .feedback-panel {
+            position: fixed;
+            bottom: 120px;
+            right: 30px;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            width: 320px;
+            z-index: 999;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        .feedback-panel.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+    
+    <style>
+        .feedback-button {
+            position: fixed !important;
+            bottom: 30px !important;
+            right: 30px !important;
+            z-index: 99999 !important;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fb923c, #f59e0b);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(251, 146, 60, 0.5);
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .feedback-button:hover {
+            transform: scale(1.15) rotate(10deg);
+            box-shadow: 0 15px 40px rgba(251, 146, 60, 0.6);
+        }
+
+        .feedback-panel {
+            position: fixed !important;
+            bottom: 120px !important;
+            right: 30px !important;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            width: 340px;
+            max-width: 90vw;
+            z-index: 99998 !important;
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border: 3px solid #fb923c;
+        }
+
+        .feedback-panel.active {
+            transform: translateY(0) !important;
+            opacity: 1 !important;
+            pointer-events: all !important;
+        }
+    </style>
+
+    </style>
+</head>
+<body>
+    <!-- HERO SECTION -->
+    <section class="min-h-screen flex items-center justify-center px-8 py-20">
+        <div class="max-w-6xl w-full">
+            <div class="text-center mb-16 animate-fadeInUp">
+                <div class="inline-block mb-8 animate-float">
+                    <img src="LOGO.jpg" alt="LabsKit Mascot" class="w-60 h-60 mx-auto rounded-2xl shadow-2xl">
+                </div>
+                <h1 class="text-7xl font-black mb-6">
+                    <span class="gradient-text">LABSKIT</span> 2026
+                </h1>
+                <p class="text-2xl font-bold text-slate-700 mb-8 max-w-3xl mx-auto leading-relaxed">
+                    Mejorando el <span class="text-green-800">aprendizaje científico</span> en Perú mediante  
+                    <span class="text-blue-600">sesiones virtuales interactivas</span> y 
+                    <span class="text-orange-500">experimentación práctica con materiales reciclables.</span>
+                </p>
+                <button onclick="window.location.href='LOGIN ALTERNATIVA.html'" class="btn-primary animate-pulse-slow">
+                    <i class="fas fa-rocket mr-3"></i>Comenzar Ahora
+                </button>
+            </div>
+
+            <!-- FEATURES GRID -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
+                <div class="bg-white rounded-3xl p-10 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.2s;">
+                    <div class="text-6xl mb-6 text-center">🧪</div>
+                    <h3 class="text-2xl font-black mb-4 text-center text-blue-600">Química Teórcia y Experimental</h3>
+                    <p class="text-slate-600 text-center leading-relaxed">
+                        Aprende las propiedades que componen la materia y más para sustentarlo con kits de laboratorio reciclables y prácticos
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-10 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="text-6xl mb-6 text-center">⚡</div>
+                    <h3 class="text-2xl font-black mb-4 text-center text-green-600">Física Teórica y Aplicada</h3>
+                    <p class="text-slate-600 text-center leading-relaxed">
+                        Entiende los conceptos teóricos y experimenta con fenómenos físicos usando materiales accesibles y reutilizables
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-10 shadow-lg card-hover animate-fadeInUp" style="animation-delay: 0.6s;">
+                    <div class="text-6xl mb-6 text-center">🧬</div>
+                    <h3 class="text-2xl font-black mb-4 text-center text-orange-600">Biología Teórica y Viva</h3>
+                    <p class="text-slate-600 text-center leading-relaxed">
+                       Estudia y descubre la vida a nivel celular con experimentos seguros y sesiones educativas a detalle
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MISSION & VISION -->
+    <section class="py-20 px-8 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="animate-fadeInUp">
+                    <div class="inline-block px-6 py-2 bg-gradient-to-r from-blue-100 to-blue-200 rounded-full mb-6">
+                        <span class="text-blue-700 font-black uppercase text-sm">Nuestra Misión</span>
+                    </div>
+                    <h2 class="text-4xl font-black mb-6 text-slate-800">¿Qué ofrecemos?</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed mb-4">
+                        Disponemos y desarrollamos <strong class="text-green-600">un ecosistema educativo compuesto por una plataforma web y kits físicos ecoamigables</strong> 
+                        para estudiantes de tercero, cuarto y quinto de secundaria.
+                    </p>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        Contribuimos a la <strong class="text-blue-600">mejora del sistema educativo peruano</strong>, 
+                        promoviendo un aprendizaje significativo en Física, Química y Biología mediante la experimentación práctica y accesible acompañado de sesiones virtuales íntegras.
+                    </p>
+                </div>
+
+                <div class="animate-fadeInUp" style="animation-delay: 0.3s;">
+                    <div class="inline-block px-6 py-2 bg-gradient-to-r from-orange-100 to-orange-200 rounded-full mb-6">
+                        <span class="text-orange-700 font-black uppercase text-sm">Nuestra Visión</span>
+                    </div>
+                    <h2 class="text-4xl font-black mb-6 text-slate-800">¿Hacia dónde vamos?</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed mb-4">
+                        Ser la <strong class="text-purple-600">plataforma educativa líder</strong> en el Perú 
+                        que revoluciona el aprendizaje científico en educación secundaria.
+                    </p>
+                    <p class="text-lg text-slate-600 leading-relaxed">
+                        Aspiramos a que cada estudiante tenga acceso a <strong class="text-orange-600">un aprendizaje óptimo en el marco científico</strong>, 
+                        desarrollando habilidades en el campo mediante sesiones téorica/practicas de manera híbrida (virtual/presencial).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUIÉNES SOMOS -->
+    <section class="py-20 px-8 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16 animate-fadeInUp">
+                <div class="inline-block px-8 py-3 bg-gradient-to-r from-blue-100 to-green-200 rounded-full mb-6">
+                    <span class="text-blue-700 font-black uppercase text-lg tracking-wide">Quiénes Somos</span>
+                </div>
+                <h2 class="text-5xl font-black mb-8 text-slate-800">Conoce al Equipo LabsKit</h2>
+                <p class="text-xl text-slate-600 leading-relaxed max-w-3xl mx-auto mb-12">
+                    Somos un equipo multidisciplinario de <strong class="text-blue-600">estudiantes universitarios</strong> 
+                    comprometidos con la <strong class="text-green-600">transformación de la educación científica</strong> en el Perú. 
+                    Combinamos experiencia en biotecnología, ingeniería informática, física, derecho y desarrollo creativo 
+                    para ofrecer una solución educativa integral.
+                </p>
+            </div>
+            
+            <!-- Imagen del equipo -->
+            <div class="animate-fadeInUp" style="animation-delay: 0.3s;">
+                <div class="rounded-3xl overflow-hidden shadow-2xl border-4 border-gradient">
+                    <img src="EQUIPO.jpg" 
+                         alt="Equipo LabsKit" 
+                         class="w-full h-auto"
+                         style="max-height: 900px; object-fit: cover;">
+                </div>
+            </div>
+
+            <!-- Valores del equipo -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+                <div class="text-center p-8 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl animate-fadeInUp" style="animation-delay: 0.4s;">
+                    <div class="text-5xl mb-4">🎯</div>
+                    <h3 class="text-xl font-black text-blue-700 mb-3">Innovación</h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Desarrollamos soluciones creativas que transforman la educación tradicional
+                    </p>
+                </div>
+
+                <div class="text-center p-8 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl animate-fadeInUp" style="animation-delay: 0.6s;">
+                    <div class="text-5xl mb-4">🤝</div>
+                    <h3 class="text-xl font-black text-green-700 mb-3">Colaboración</h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Trabajamos en equipo para lograr el máximo impacto educativo
+                    </p>
+                </div>
+
+                <div class="text-center p-8 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl animate-fadeInUp" style="animation-delay: 0.8s;">
+                    <div class="text-5xl mb-4">💡</div>
+                    <h3 class="text-xl font-black text-orange-700 mb-3">Pasión</h3>
+                    <p class="text-slate-600 leading-relaxed">
+                        Nos apasiona crear experiencias de aprendizaje significativas
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MOTIVATIONAL CTA -->
+    <section class="py-32 px-8" style="background: linear-gradient(135deg, #dbeafe, #fef3c7, #dcfce7);">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-5xl font-black mb-8 animate-fadeInUp">
+                ¡Es momento de <span class="gradient-text">estudiar</span>, <span class="gradient-text">experimentar</span> y <span class="gradient-text">descubrir</span>!
+            </h2>
+            <p class="text-xl text-slate-700 mb-12 leading-relaxed animate-fadeInUp" style="animation-delay: 0.2s;">
+                ¿Tu colegio ya cuenta con nuestro servicio? ¡Qué esperas! Únete a cientos de estudiantes y profesores que ya están transformando 
+                su forma de aprender ciencias. <strong class="text-green-600">El conocimiento está en tus manos.</strong>
+            </p>
+            <button onclick="window.location.href='LOGIN ALTERNATIVA.html'" class="btn-primary text-xl animate-fadeInUp" style="animation-delay: 0.4s;">
+                <i class="fas fa-sign-in-alt mr-3"></i>Acceder al Sistema
+            </button>
+        </div>
+    </section>
+
+    <!-- FEEDBACK BUTTON -->
+    <div class="feedback-btn" onclick="toggleFeedback()">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <div class="feedback-panel" id="feedbackPanel">
+        <button onclick="toggleFeedback()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+        <h3 class="text-xl font-black mb-4 text-slate-800">¿Necesitas ayuda?</h3>
+        <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+            ¡Estamos aquí para ti! Envíanos tus preguntas, reportes o sugerencias.
+        </p>
+        <div class="space-y-3">
+            <a href="https://wa.me/51999999999?text=Hola%20LabsKit,%20tengo%20una%20consulta..." 
+               target="_blank"
+               class="block w-full bg-green-500 text-white text-center py-3 rounded-xl font-bold hover:bg-green-600 transition-all">
+                <i class="fab fa-whatsapp mr-2"></i>WhatsApp
+            </a>
+            <button onclick="alert('Función de mensaje directo próximamente')" 
+                    class="w-full bg-blue-500 text-white py-3 rounded-xl font-bold hover:bg-blue-600 transition-all">
+                <i class="fas fa-envelope mr-2"></i>Enviar Mensaje
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function toggleFeedback() {
+            document.getElementById('feedbackPanel').classList.toggle('active');
+        }
+
+        // Cerrar panel al hacer click fuera
+        document.addEventListener('click', function(event) {
+            const panel = document.getElementById('feedbackPanel');
+            const btn = document.querySelector('.feedback-btn');
+            if (!panel.contains(event.target) && !btn.contains(event.target)) {
+                panel.classList.remove('active');
+            }
+        });
+
+        // Animaciones al scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-fadeInUp').forEach(el => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

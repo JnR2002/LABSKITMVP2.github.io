@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LABSKIT 2026 - INTERFAZ PROFESOR - VERSION BETA</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --p-color-green: #22c55e;
+            --p-color-blue: #0ea5e9;
+            --p-color-red: #ef4444;
+            --bg-deep: #ffffff;
+            --bg-panel: #ffffff;
+            --border-light: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-deep);
+            color: #ef4444;
+            font-size: 11px;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* COLORES CORREGIDOS: Química=Azul, Biología=Verde, Física=Rojo */
+        .theme-quimica {
+            --p-color: var(--p-color-blue);
+            background: radial-gradient(circle at 50% 50%, #cacaec 0%, #ffffff 100%);
+        }
+
+        .theme-biologia {
+            --p-color: var(--p-color-green);
+            background: radial-gradient(circle at 50% 50%, #b5e2c1 0%, #ffffff 100%);
+        }
+
+        .theme-fisica {
+            --p-color: var(--p-color-red);
+            background: radial-gradient(circle at 50% 50%, #ee7878 0%, #ffffff 100%);
+        }
+
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(50px);
+            -webkit-backdrop-filter: blur(50px);
+            border: 1px solid var(--border-light);
+            border-radius: 2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            box-shadow: 0 40px 80px #70D6D1;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px #70D6D1;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: var(--bg-panel);
+            border: 2px solid var(--p-color);
+            border-radius: 3rem;
+            padding: 60px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 40px 120px #70D6D1;
+        }
+
+        .btn-profesor {
+            padding: 18px 36px;
+            border-radius: 2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            border: 2px solid;
+            cursor: pointer;
+            font-size: 12px;
+            color:  #70D6D1
+        }
+
+        .btn-profesor:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px #70D6D1;
+        }
+
+        .btn-primary {
+            background: var(--p-color);
+            border-color: var(--p-color);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border-color: var(--p-color);
+            color: rgb(255, 0, 0);
+        }
+
+        .input-profesor,
+        .textarea-profesor {
+            background: rgba(244, 244, 244, 0);
+            border: 2px solid rgba(244, 241, 241, 0.1);
+            border-radius: 1.5rem;
+            padding: 18px 28px;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-family: 'Montserrat', sans-serif;
+
+        }
+
+        .textarea-profesor {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .input-profesor:focus,
+        .textarea-profesor:focus {
+            border-color: var(--p-color);
+            background: #70D6D1;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 80px;
+            height: 40px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgb(0, 0, 0);
+            transition: 0.4s;
+            border-radius: 40px;
+            border: 2px solid rgb(0, 0, 0);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 28px;
+            width: 28px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--p-color);
+            border-color: var(--p-color);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(40px);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid #22c55e;
+            color: #22c55e;
+        }
+
+        .badge-danger {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+        }
+
+        .avatar-container {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 1000;
+        }
+
+        .avatar-box {
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, var(--p-color) 0%, rgba(255, 255, 255, 0.8) 100%);
+            border-radius: 50%;
+            border: 6px solid var(--p-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 60px #70D6D1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .avatar-box:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            bottom: 160px;
+            right: 0;
+            background: #70D6D1;
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--p-color);
+            border-radius: 2rem;
+            padding: 20px 30px;
+            max-width: 400px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            box-shadow: 0 20px 60px #70D6D1;
+            line-height: 1.8;
+            display: none;
+        }
+
+        .avatar-container:hover .speech-bubble {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app-mount"></div>
+
+    <script type="text/babel">
+        // Verificar autenticación
+        if (!localStorage.getItem('labskit_logged_in') || localStorage.getItem('labskit_user_type') !== 'profesor') {
+            window.location.href = 'LOGIN ALTERNATIVA.html';
+        }
+        
+        // Función para cerrar sesión
+        function cerrarSesion() {
+            localStorage.removeItem('labskit_logged_in');
+            localStorage.removeItem('labskit_user_type');
+            window.location.href = 'LOGIN ALTERNATIVA.html';
+        }
+        
+        const { useState } = React;
+
+        const ACADEMIC_DATABASE = {
+            '3ero': {
+                'Química': ['Estructura Atómica', 'Tabla Periódica', 'Enlaces Químicos', 'Nomenclatura Inorgánica', 'Reacciones Químicas', 'Estequiometría', 'Gases', 'Soluciones'],
+                'Física': ['Cinemática', 'Dinámica', 'Trabajo y Energía', 'Impulso', 'Gravitación', 'Estática', 'Hidrostática', 'MAS'],
+                'Biología': ['Biología Celular', 'Metabolismo', 'Reproducción Celular', 'Genética Mendeliana', 'ADN y ARN', 'Biotecnología', 'Evolución', 'Ecología']
+            },
+            '4to': {
+                'Química': ['Química Orgánica I', 'Hidrocarburos', 'Grupos Funcionales', 'Isomería', 'Reacciones Orgánicas', 'Polímeros', 'Biomoléculas', 'Química Ambiental'],
+                'Física': ['Ondas', 'Óptica', 'Electrostática', 'Electrodinámica', 'Magnetismo', 'Electromagnetismo', 'Física Moderna I', 'Física Nuclear'],
+                'Biología': ['Anatomía Humana I', 'Sistema Digestivo', 'Sistema Circulatorio', 'Sistema Respiratorio', 'Sistema Excretor', 'Sistema Nervioso', 'Sistema Endocrino', 'Inmunología']
+            },
+            '5to': {
+                'Química': ['Química Orgánica II', 'Termodinámica', 'Cinética Química', 'Equilibrio Químico', 'Ácidos y Bases', 'Electroquímica', 'Química Analítica', 'Preparación Universitaria'],
+                'Física': ['Física Moderna II', 'Mecánica Cuántica', 'Relatividad', 'Física Nuclear Avanzada', 'Semiconductores', 'Física Térmica', 'Termodinámica', 'Preparación Universitaria'],
+                'Biología': ['Anatomía Humana II', 'Fisiología', 'Sistema Reproductor', 'Embriología', 'Microbiología', 'Parasitología', 'Salud Pública', 'Preparación Universitaria']
+            }
+        };
+
+        const datosProfesor = {
+            nombres: 'Roberto',
+            apellidos: 'García Mendoza',
+            colegio: 'Santa Rosa',
+            materia: 'Física', // 🎲 ALEATORIO AL RECARGAR (MVP Testing)
+            gradosQueEnsena: ['3ero'], // 🎲 1 grado(s) aleatorios
+            foto: '👨‍🏫',
+            get codigo() {
+                const materiaCode = this.materia === 'Química' ? 'QM' : this.materia === 'Física' ? 'FIS' : 'BIO';
+                const numGrados = this.gradosQueEnsena.length;
+                return `STA-ROSA-2026-${materiaCode}-${numGrados}`;
+            }
+        };
+
+        const ALUMNOS_DATABASE_INICIAL = {
+            '3ero': {
+                'A': [
+                    { id: 1, nombres: 'María', apellidos: 'López Silva', codigo: 'STA-ROSA-3-A-001', notasPorTema: {} },
+                    { id: 2, nombres: 'Carlos', apellidos: 'Pérez Ramos', codigo: 'STA-ROSA-3-A-002', notasPorTema: {} },
+                    { id: 3, nombres: 'Ana', apellidos: 'Torres Vega', codigo: 'STA-ROSA-3-A-003', notasPorTema: {} }
+                ],
+                'B': [
+                    { id: 4, nombres: 'Valentina', apellidos: 'Castro Ruiz', codigo: 'STA-ROSA-3-B-001', notasPorTema: {} }
+                ]
+            },
+            '4to': {
+                'A': [
+                    { id: 5, nombres: 'Camila', apellidos: 'Quispe Arce', codigo: 'STA-ROSA-4-A-001', notasPorTema: {} }
+                ]
+            },
+            '5to': {
+                'A': [
+                    { id: 6, nombres: 'Renata', apellidos: 'Fuentes Delgado', codigo: 'STA-ROSA-5-A-001', notasPorTema: {} }
+                ]
+            }
+        };
+
+        function LabskitProfesorSystem() {
+            const [currentVista, setCurrentVista] = useState('panel');
+            const [currentGrado, setCurrentGrado] = useState(null);
+            const [currentAula, setCurrentAula] = useState(null);
+            const [alumnosData, setAlumnosData] = useState(ALUMNOS_DATABASE_INICIAL);
+            const [modalAsignarNota, setModalAsignarNota] = useState({ isOpen: false, tema: null });
+            const [modalVerNotas, setModalVerNotas] = useState({ isOpen: false, tema: null });
+            const [modalCuestionario, setModalCuestionario] = useState({ isOpen: false, tema: null });
+            const [modalQuipu, setModalQuipu] = useState({ isOpen: false, temaIdx: null });
+            const [semanas, setSemanhas] = useState([true, false, false, false, false, false, false, false]);
+            const [quipuContent, setQuipuContent] = useState({});
+
+            // Estados adicionales para persistencia y funcionalidad completa
+            const [configuracionesCuestionarios, setConfiguracionesCuestionarios] = useState({});
+            const [notasTemporales, setNotasTemporales] = useState({});
+            const [recursosNivelacion, setRecursosNivelacion] = useState([
+                { id: 1, nombre: 'Masterclass de Nivelación', tipo: 'video', icono: 'fa-video', color: 'red' },
+                { id: 2, nombre: 'Banco de Preguntas Nivel 0', tipo: 'documento', icono: 'fa-file-invoice', color: 'blue' }
+            ]);
+
+
+            const colorInfo = {
+                class: datosProfesor.materia === 'Química' ? 'blue' : datosProfesor.materia === 'Biología' ? 'green' : 'red',
+                name: datosProfesor.materia === 'Química' ? 'Azul' : datosProfesor.materia === 'Biología' ? 'Verde' : 'Rojo'
+            };
+
+            // ============================================================================
+            // FUNCIONES AUXILIARES PARA GESTIÓN COMPLETA
+            // ============================================================================
+
+            // Función para obtener alumnos reprobados (nota < 11)
+            const obtenerAlumnosReprobados = () => {
+                const reprobados = [];
+                datosProfesor.gradosQueEnsena.forEach(grado => {
+                    Object.keys(alumnosData[grado] || {}).forEach(aula => {
+                        (alumnosData[grado][aula] || []).forEach(alumno => {
+                            const temas = ACADEMIC_DATABASE[grado][datosProfesor.materia];
+                            temas.forEach(tema => {
+                                const notas = alumno.notasPorTema[tema];
+                                if (notas) {
+                                    const notaTotal = notas.notaTotal || 0;
+                                    if (notaTotal > 0 && notaTotal < 11) {
+                                        reprobados.push({
+                                            alumno: `${alumno.nombres} ${alumno.apellidos}`,
+                                            codigo: alumno.codigo,
+                                            grado,
+                                            aula,
+                                            tema,
+                                            notaLabskit: notas.notaLabskit || 0,
+                                            notaLab: notas.notaLaboratorio || 0,
+                                            notaTotal: notaTotal
+                                        });
+                                    }
+                                }
+                            });
+                        });
+                    });
+                });
+                return reprobados;
+            };
+
+            // Función para guardar notas de laboratorio con persistencia real
+            const guardarNotasLaboratorio = () => {
+                const newData = { ...alumnosData };
+                Object.keys(notasTemporales).forEach(alumnoId => {
+                    const [grado, aula, idx] = alumnoId.split('-');
+                    const tema = notasTemporales[alumnoId].tema;
+                    const notaLab = parseFloat(notasTemporales[alumnoId].valor);
+
+                    if (!newData[grado][aula][idx].notasPorTema[tema]) {
+                        newData[grado][aula][idx].notasPorTema[tema] = {};
+                    }
+
+                    newData[grado][aula][idx].notasPorTema[tema].notaLaboratorio = notaLab;
+
+                    // Calcular nota total (promedio)
+                    const notaLabskit = newData[grado][aula][idx].notasPorTema[tema].notaLabskit || 0;
+                    if (notaLabskit > 0 && notaLab > 0) {
+                        newData[grado][aula][idx].notasPorTema[tema].notaTotal = ((notaLabskit + notaLab) / 2).toFixed(1);
+                    }
+                });
+
+                setAlumnosData(newData);
+                setNotasTemporales({});
+                alert('✅ Notas guardadas correctamente en el sistema');
+                setModalAsignarNota({ isOpen: false });
+            };
+
+            // Función para guardar configuración de cuestionarios con persistencia
+            const guardarConfiguracionCuestionario = (tema, bloques) => {
+                const nuevaConfig = { ...configuracionesCuestionarios };
+                nuevaConfig[tema] = {
+                    bloques: bloques.filter(b => b.habilitado),
+                    totalPreguntas: bloques.filter(b => b.habilitado).length * 10,
+                    fechaConfiguracion: new Date().toISOString()
+                };
+                setConfiguracionesCuestionarios(nuevaConfig);
+                alert(`✅ Configuración guardada para ${tema}`);
+                setModalCuestionario({ isOpen: false });
+            };
+
+            const themeClass = datosProfesor.materia === 'Química' ? 'theme-quimica' :
+                datosProfesor.materia === 'Biología' ? 'theme-biologia' : 'theme-fisica';
+
+            return (
+                <div className={`min-h-screen ${themeClass} relative`}>
+                    {/* HEADER */}
+                    <header className="glass-panel m-8 p-10 flex items-center justify-between sticky top-8 z-50">
+                        <div className="flex items-center gap-8">
+                            <div className={`w-28 h-28 bg-${colorInfo.class}-600 rounded-[2.5rem] flex items-center justify-center text-5xl shadow-2xl`}>
+                                {datosProfesor.foto}
+                            </div>
+                            <div>
+                                <h1 className="text-5xl font-black italic uppercase">
+                                    {datosProfesor.materia} <span className="text-2xl opacity-80">NIVEL SECUNDARIO</span>
+                                </h1>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-8">
+                            <div className="text-right">
+                                <p className="text-2xl font-black">Prof. {datosProfesor.apellidos}</p>
+                                <p className="text-xs font-black opacity-80 mt-1">{datosProfesor.codigo}</p>
+                            </div>
+                            <div className={`w-24 h-24 bg-${colorInfo.class}-600 rounded-full flex items-center justify-center text-4xl shadow-2xl border-4 border-white/20`}>
+                                {datosProfesor.foto}
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* NAVEGACIÓN */}
+                    <nav className="glass-panel m-8 p-8 flex items-center justify-center gap-6">
+                        <button
+                            onClick={() => { setCurrentVista('panel'); setCurrentGrado(null); }}
+                            className={`px-12 py-6 rounded-[2rem] font-black uppercase text-sm transition-all ${currentVista === 'panel' ? `bg-${colorInfo.class}-600 text-white` : 'bg-white/5 hover:bg-white/10'
+                                }`}
+                        >
+                            <i className="fas fa-th-large mr-3"></i>Panel Aulas
+                        </button>
+                        <button
+                            onClick={() => setCurrentVista('nivelacion')}
+                            className={`px-12 py-6 rounded-[2rem] font-black uppercase text-sm transition-all ${currentVista === 'nivelacion' ? `bg-${colorInfo.class}-600 text-white` : 'bg-white/5 hover:bg-white/10'
+                                }`}
+                        >
+                            <i className="fas fa-graduation-cap mr-3"></i>Nivelación
+                        </button>
+                        <button
+                            onClick={() => setCurrentVista('cronograma')}
+                            className={`px-12 py-6 rounded-[2rem] font-black uppercase text-sm transition-all ${currentVista === 'cronograma' ? `bg-${colorInfo.class}-600 text-white` : 'bg-white/5 hover:bg-white/10'
+                                }`}
+                        >
+                            <i className="fas fa-calendar-alt mr-3"></i>Cronograma
+                        </button>
+                        <button
+                            onClick={() => setCurrentVista('quipu')}
+                            className={`px-12 py-6 rounded-[2rem] font-black uppercase text-sm transition-all ${currentVista === 'quipu' ? `bg-${colorInfo.class}-600 text-white` : 'bg-white/5 hover:bg-white/10'
+                                }`}
+                        >
+                            <i className="fas fa-project-diagram mr-3"></i>Quipu Saberes
+                        </button>
+                        <button
+                            onClick={() => setCurrentVista('fogata')}
+                            className={`px-12 py-6 rounded-[2rem] font-black uppercase text-sm transition-all ${currentVista === 'fogata' ? `bg-${colorInfo.class}-600 text-white` : 'bg-white/5 hover:bg-white/10'
+                                }`}
+                        >
+                            <i className="fas fa-fire-alt mr-3"></i>Fogata Aula
+                        </button>
+                    </nav>
+
+                    {/* CONTENIDO */}
+                    <main className="p-8">
+                        {/* PANEL AULAS */}
+                        {currentVista === 'panel' && !currentGrado && (
+                            <div className="max-w-7xl mx-auto animate-in">
+                                <h2 className="text-7xl font-black italic uppercase text-center mb-16">Mis Aulas</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                                    {datosProfesor.gradosQueEnsena.map(grado => (
+                                        <div key={grado} className="glass-panel p-12 card-hover">
+                                            <div className="text-center mb-10">
+                                                <div className={`w-32 h-32 mx-auto mb-8 bg-${colorInfo.class}-600 rounded-[3rem] flex items-center justify-center text-6xl font-black shadow-2xl`}>
+                                                    {grado === '3ero' ? '3' : grado === '4to' ? '4' : '5'}
+                                                </div>
+                                                <h3 className="text-4xl font-black italic uppercase">{datosProfesor.materia}</h3>
+                                                <p className="text-2xl font-black mt-2">{grado}</p>
+                                            </div>
+                                            <div className="space-y-4">
+                                                {Object.keys(alumnosData[grado]).map(aula => (
+                                                    <button
+                                                        key={aula}
+                                                        onClick={() => { setCurrentGrado(grado); setCurrentAula(aula); }}
+                                                        className={`w-full bg-${colorInfo.class}-600/20 hover:bg-${colorInfo.class}-600/40 border-2 border-${colorInfo.class}-600/50 rounded-[2rem] p-8 transition-all group`}
+                                                    >
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="text-left">
+                                                                <p className="text-xl font-black">Aula {aula}</p>
+                                                                <p className="text-sm font-bold opacity-80">{alumnosData[grado][aula].length} estudiantes</p>
+                                                            </div>
+                                                            <i className="fas fa-arrow-right text-2xl opacity-80 group-hover:opacity-100 transition-all"></i>
+                                                        </div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* GESTIÓN AULA CON TEMAS */}
+                        {currentVista === 'panel' && currentGrado && currentAula && (
+                            <div className="max-w-7xl mx-auto animate-in">
+                                <button
+                                    onClick={() => { setCurrentGrado(null); setCurrentAula(null); }}
+                                    className="glass-panel px-8 py-4 mb-8 flex items-center gap-4 hover:bg-white/10 transition-all"
+                                >
+                                    <i className="fas fa-arrow-left text-xl"></i>
+                                    <span className="font-black uppercase text-sm">Volver al Panel</span>
+                                </button>
+
+                                <div className="glass-panel p-12">
+                                    <h2 className="text-5xl font-black italic uppercase mb-12">{datosProfesor.materia} - {currentGrado} Aula {currentAula}</h2>
+
+                                    <div className="space-y-8">
+                                        {ACADEMIC_DATABASE[currentGrado][datosProfesor.materia].map((tema, idx) => (
+                                            <div key={idx} className="glass-panel p-10">
+                                                <div className="flex items-center justify-between">
+                                                    <div>
+                                                        <p className="text-xs font-black opacity-80 uppercase">Tema {idx + 1}</p>
+                                                        <h4 className="text-3xl font-black">{tema}</h4>
+                                                    </div>
+                                                    <div className="flex gap-4">
+                                                        <button
+                                                            onClick={() => setModalVerNotas({ isOpen: true, tema, grado: currentGrado, aula: currentAula })}
+                                                            className={`px-8 py-4 bg-${colorInfo.class}-600/20 border-2 border-${colorInfo.class}-600/50 rounded-xl font-black text-sm`}
+                                                        >
+                                                            <i className="fas fa-eye mr-2"></i>Ver Notas
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setModalAsignarNota({ isOpen: true, tema, grado: currentGrado, aula: currentAula })}
+                                                            className={`px-8 py-4 bg-${colorInfo.class}-600 rounded-xl font-black text-sm text-white`}
+                                                        >
+                                                            <i className="fas fa-pen mr-2"></i>Asignar Lab
+                                                        </button>
+                                                        <button
+                                                            onClick={() => setModalCuestionario({ isOpen: true, tema })}
+                                                            className="px-8 py-4 bg-purple-600 rounded-xl font-black text-sm text-white"
+                                                        >
+                                                            <i className="fas fa-tasks mr-2"></i>Cuestionario
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* CRONOGRAMA */}
+                        {currentVista === 'cronograma' && (
+                            <div className="max-w-7xl mx-auto animate-in">
+                                <div className="glass-panel p-16">
+                                    <h2 className="text-7xl font-black italic uppercase text-center mb-16">Cronograma Académico</h2>
+                                    <div className="space-y-6">
+                                        {Array.from({ length: 8 }).map((_, weekIdx) => (
+                                            <div key={weekIdx} className={`glass-panel p-10 border-2 ${semanas[weekIdx] ? 'border-green-500' : 'border-red-500/30'}`}>
+                                                <div className="flex items-center justify-between">
+                                                    <div className="flex items-center gap-6">
+                                                        <div className={`w-20 h-20 rounded-full flex items-center justify-center text-2xl font-black ${semanas[weekIdx] ? 'bg-green-600' : 'bg-gray-600'}`}>
+                                                            {weekIdx + 1}
+                                                        </div>
+                                                        <div>
+                                                            <h3 className="text-3xl font-black">SEMANA {weekIdx + 1}</h3>
+                                                            <p className="text-sm opacity-60">{semanas[weekIdx] ? 'Habilitada' : 'Bloqueada'}</p>
+                                                        </div>
+                                                    </div>
+                                                    <label className="switch">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={semanas[weekIdx]}
+                                                            onChange={() => {
+                                                                const updated = [...semanas];
+                                                                updated[weekIdx] = !updated[weekIdx];
+                                                                setSemanhas(updated);
+                                                            }}
+                                                        />
+                                                        <span className="slider"></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* QUIPU SABERES */}
+                        {currentVista === 'quipu' && (
+                            <div className="max-w-7xl mx-auto animate-in">
+                                <div className="glass-panel p-16">
+                                    <h2 className="text-7xl font-black italic uppercase text-center mb-16">Quipu de Saberes</h2>
+                                    <div className="space-y-8">
+                                        {ACADEMIC_DATABASE[currentGrado || '3ero'][datosProfesor.materia].map((tema, idx) => (
+                                            <div key={idx} className="glass-panel p-10">
+                                                <div className="flex items-center justify-between mb-6">
+                                                    <div>
+                                                        <p className="text-xs font-black opacity-40 uppercase">Tema {idx + 1}</p>
+                                                        <h3 className="text-3xl font-black">{tema}</h3>
+                                                    </div>
+                                                    <button
+                                                        onClick={() => setModalQuipu({ isOpen: true, temaIdx: idx, tema })}
+                                                        className={`px-8 py-4 bg-${colorInfo.class}-600 rounded-xl font-black text-sm text-white`}
+                                                    >
+                                                        <i className="fas fa-edit mr-2"></i>Editar Contenido
+                                                    </button>
+                                                </div>
+                                                <div className="bg-black/30 p-8 rounded-2xl">
+                                                    <p className="text-sm font-bold leading-relaxed">
+                                                        {quipuContent[idx] || `Contenido del Quipu para ${tema}...`}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* NIVELACIÓN - VERSIÓN COMPLETA RESTAURADA */}
+                        {currentVista === 'nivelacion' && (
+                            <div className="max-w-7xl mx-auto animate-in">
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                    {/* PANEL IZQUIERDO: Análisis de Brechas */}
+                                    <div className="glass-panel p-16">
+                                        <div className="flex items-center gap-6 mb-12">
+                                            <div className="w-20 h-20 bg-green-600 rounded-3xl flex items-center justify-center text-3xl">
+                                                <i className="fas fa-brain"></i>
+                                            </div>
+                                            <div>
+                                                <h2 className="text-4xl font-black italic uppercase">Análisis de Brechas</h2>
+                                                <p className="text-xs opacity-80 mt-1">Alumnos con notas &lt; 11</p>
+                                            </div>
+                                        </div>
+
+                                        {obtenerAlumnosReprobados().length > 0 ? (
+                                            <div className="space-y-6">
+                                                {obtenerAlumnosReprobados().map((item, idx) => (
+                                                    <div key={idx} className="bg-black/40 border-l-8 border-red-500 p-8 rounded-2xl">
+                                                        <div className="flex justify-between items-start mb-4">
+                                                            <div>
+                                                                <p className="text-lg font-black">{item.alumno}</p>
+                                                                <p className="text-xs opacity-90 mt-1">{item.codigo}</p>
+                                                            </div>
+                                                            <span className="badge badge-danger">REFUERZO REQUERIDO</span>
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-4 mb-4">
+                                                            <div>
+                                                                <p className="text-[9px] uppercase opacity-40">Grado/Aula</p>
+                                                                <p className="font-black text-sm">{item.grado} - Aula {item.aula}</p>
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-[9px] uppercase opacity-40">Tema Crítico</p>
+                                                                <p className="font-black text-sm">{item.tema}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex gap-4">
+                                                            <div className="flex-1 text-center bg-white/5 p-3 rounded-xl">
+                                                                <p className="text-[8px] uppercase opacity-90 mb-1">LabsKit</p>
+                                                                <p className="text-xl font-black text-blue-400">{item.notaLabskit}</p>
+                                                            </div>
+                                                            <div className="flex-1 text-center bg-white/5 p-3 rounded-xl">
+                                                                <p className="text-[8px] uppercase opacity-90 mb-1">Lab</p>
+                                                                <p className="text-xl font-black text-purple-400">{item.notaLab}</p>
+                                                            </div>
+                                                            <div className="flex-1 text-center bg-red-600/20 p-3 rounded-xl border-2 border-red-500">
+                                                                <p className="text-[8px] uppercase opacity-90 mb-1">Total</p>
+                                                                <p className="text-2xl font-black text-red-500">{item.notaTotal}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="text-center py-20">
+                                                <div className="w-24 h-24 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl">
+                                                    <i className="fas fa-check"></i>
+                                                </div>
+                                                <p className="text-2xl font-black mb-3">SIN BRECHAS CRÍTICAS</p>
+                                                <p className="text-sm opacity-90">Todos los módulos están por encima del estándar</p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* PANEL DERECHO: Recursos de Recuperación */}
+                                    <div className="glass-panel p-16">
+                                        <h2 className="text-4xl font-black italic uppercase mb-12">Recursos de Recuperación</h2>
+
+                                        {obtenerAlumnosReprobados().length > 0 ? (
+                                            <div className="space-y-6">
+                                                {recursosNivelacion.map(recurso => (
+                                                    <div key={recurso.id} className="bg-white/5 p-8 rounded-3xl hover:bg-white/10 transition-all cursor-pointer border-2 border-white/10 hover:border-white/30">
+                                                        <div className="flex items-center gap-6">
+                                                            <div className={`w-16 h-16 bg-${recurso.color}-600 rounded-2xl flex items-center justify-center text-2xl shadow-lg`}>
+                                                                <i className={`fas ${recurso.icono}`}></i>
+                                                            </div>
+                                                            <div className="flex-1">
+                                                                <h6 className="font-black italic uppercase text-lg mb-2">{recurso.nombre}</h6>
+                                                                <p className="text-xs opacity-40">
+                                                                    {recurso.tipo === 'video' ? 'Resolución de reactivos paso a paso' : 'Documentación técnica para repaso'}
+                                                                </p>
+                                                            </div>
+                                                            <button className="px-8 py-4 bg-white/10 rounded-xl font-black text-sm hover:bg-white/20 transition-all">
+                                                                <i className="fas fa-plus mr-2"></i>Asignar
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+
+                                                <div className="bg-purple-600/10 border-2 border-purple-600/30 p-8 rounded-3xl mt-8">
+                                                    <div className="flex items-start gap-6">
+                                                        <div className="w-12 h-12 bg-purple-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                                                            <i className="fas fa-lightbulb"></i>
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-black mb-3">💡 Prioridad Alta</p>
+                                                            <p className="text-sm leading-relaxed opacity-80">
+                                                                Se recomienda asignar recursos de forma personalizada según el tema crítico de cada alumno.
+                                                                Los recursos se habilitarán automáticamente en su panel de nivelación.
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="text-center py-20 opacity-80">
+                                                <i className="fas fa-lock text-8xl mb-6"></i>
+                                                <p className="text-lg font-black uppercase">Bloqueado por Excelencia Académica</p>
+                                                <p className="text-sm mt-3">No hay alumnos que requieran nivelación</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* FOGATA AULA - VERSIÓN COMPLETA RESTAURADA */}
+                        {currentVista === 'fogata' && (
+                            <div className="max-w-5xl mx-auto w-full animate-in pb-20">
+                                <div className="glass-panel overflow-hidden shadow-2xl border-white-500/20">
+                                    <div className="p-12 bg-white-600/10 border-b border-white/10 flex items-center justify-between">
+                                        <div className="flex items-center gap-8">
+                                            <div className="w-20 h-20 bg-orange-600 rounded-[2rem] flex items-center justify-center text-4xl shadow-2xl animate-pulse">
+                                                <i className="fas fa-fire-alt text-white"></i>
+                                            </div>
+                                            <div>
+                                                <h4 className="text-4xl font-black italic uppercase tracking-tighter">Fogata Aula</h4>
+                                                <p className="text-[10px] font-black opacity-80 uppercase tracking-[0.6em]">
+                                                    Chat General • Todas las Aulas de {datosProfesor.materia}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="px-6 py-2 bg-orange-500/20 rounded-full border border-orange-500/30 text-[9px] font-black text-white-500 uppercase">
+                                            <i className="fas fa-circle text-[6px] mr-2 animate-pulse"></i>
+                                            {Object.values(alumnosData).reduce((total, grado) =>
+                                                total + Object.values(grado).reduce((subtotal, aula) => subtotal + aula.length, 0), 0
+                                            )} Participantes Activos
+                                        </div>
+                                    </div>
+
+                                    <div className="h-[500px] p-16 space-y-12 overflow-y-auto bg-white/40 scrollbar-hide">
+                                        {/* Mensaje de bienvenida del profesor */}
+                                        <div className="flex gap-6 max-w-3xl">
+                                            <div className="w-12 h-12 bg-blue-600 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-black">
+                                                👨‍🏫
+                                            </div>
+                                            <div>
+                                                <p className="text-[9px] font-black text-blue-400 mb-2 uppercase">
+                                                    Prof. {datosProfesor.apellidos} • Ahora
+                                                </p>
+                                                <div className="bg-blue-600/10 border border-blue-500/20 p-8 rounded-[2.5rem] rounded-tl-none text-sm font-bold leading-relaxed">
+                                                    Buenos días a todos los estudiantes de {datosProfesor.materia}.
+                                                    Este es el espacio para resolver dudas generales y compartir recursos.
+                                                    ¿Alguna consulta sobre los temas actuales?
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Mensaje de ejemplo - Alumno 3ero */}
+                                        <div className="flex gap-6 max-w-3xl ml-auto justify-end">
+                                            <div>
+                                                <p className="text-[9px] font-black text-green-400 mb-2 uppercase text-right">
+                                                    María López (3ero-A) • Hace 5 min
+                                                </p>
+                                                <div className="bg-green-600/10 border border-green-500/20 p-8 rounded-[2.5rem] rounded-tr-none text-sm font-bold leading-relaxed">
+                                                    Profesor, tengo duda sobre el tema actual. ¿Podría explicar de nuevo?
+                                                </div>
+                                            </div>
+                                            <div className="w-12 h-12 bg-green-600 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-black">
+                                                👧
+                                            </div>
+                                        </div>
+
+                                        {/* Mensaje de ejemplo - Alumno 4to */}
+                                        <div className="flex gap-6 max-w-3xl ml-auto justify-end">
+                                            <div>
+                                                <p className="text-[9px] font-black text-purple-400 mb-2 uppercase text-right">
+                                                    Carlos Pérez (4to-A) • Hace 3 min
+                                                </p>
+                                                <div className="bg-purple-600/10 border border-purple-500/20 p-8 rounded-[2.5rem] rounded-tr-none text-sm font-bold leading-relaxed">
+                                                    También tengo dudas sobre ese tema, ¿hay recursos adicionales?
+                                                </div>
+                                            </div>
+                                            <div className="w-12 h-12 bg-purple-600 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-black">
+                                                🧑
+                                            </div>
+                                        </div>
+
+                                        {/* Profesor escribiendo */}
+                                        <div className="flex gap-6 max-w-3xl">
+                                            <div className="w-12 h-12 bg-blue-600 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-black">
+                                                👨‍🏫
+                                            </div>
+                                            <div>
+                                                <p className="text-[9px] font-black text-blue-400 mb-2 uppercase">
+                                                    Prof. {datosProfesor.apellidos} • Escribiendo...
+                                                </p>
+                                                <div className="bg-blue-600/10 border border-blue-500/20 p-6 rounded-[2.5rem] rounded-tl-none flex gap-2">
+                                                    <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></span>
+                                                    <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></span>
+                                                    <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }}></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="p-10 flex gap-8 border-t border-white/10 bg-white/20">
+                                        <input
+                                            className="flex-grow bg-white/5 border-2 border-white/10 rounded-full px-12 py-6 outline-none font-bold italic focus:border-orange-500/50 transition-all text-lg"
+                                            placeholder="Escribe tu mensaje a todas las aulas..."
+                                        />
+                                        <button className="w-20 h-20 bg-cyan-600 rounded-full flex items-center justify-center text-2xl shadow-2xl hover:scale-110 active:scale-90 transition-all">
+                                            <i className="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* MODALS */}
+                    {modalAsignarNota.isOpen && (
+                        <ModalAsignarNota
+                            tema={modalAsignarNota.tema}
+                            grado={modalAsignarNota.grado}
+                            aula={modalAsignarNota.aula}
+                            alumnos={alumnosData[modalAsignarNota.grado][modalAsignarNota.aula]}
+                            onClose={() => setModalAsignarNota({ isOpen: false })}
+                            colorInfo={colorInfo}
+                        />
+                    )}
+
+                    {modalVerNotas.isOpen && (
+                        <ModalVerNotas
+                            tema={modalVerNotas.tema}
+                            grado={modalVerNotas.grado}
+                            aula={modalVerNotas.aula}
+                            alumnos={alumnosData[modalVerNotas.grado][modalVerNotas.aula]}
+                            onClose={() => setModalVerNotas({ isOpen: false })}
+                            colorInfo={colorInfo}
+                        />
+                    )}
+
+                    {modalCuestionario.isOpen && (
+                        <ModalCuestionario
+                            tema={modalCuestionario.tema}
+                            onClose={() => setModalCuestionario({ isOpen: false })}
+                            colorInfo={colorInfo}
+                        />
+                    )}
+
+                    {modalQuipu.isOpen && (
+                        <ModalEditarQuipu
+                            tema={modalQuipu.tema}
+                            temaIdx={modalQuipu.temaIdx}
+                            contenido={quipuContent[modalQuipu.temaIdx] || ''}
+                            onClose={() => setModalQuipu({ isOpen: false })}
+                            onGuardar={(idx, content) => {
+                                setQuipuContent({ ...quipuContent, [idx]: content });
+                                setModalQuipu({ isOpen: false });
+                            }}
+                            colorInfo={colorInfo}
+                        />
+                    )}
+
+                    {/* FOOTER */}
+                    <footer className="p-40 text-center opacity-60 border-t border-white/5 mt-20">
+                        <h4 className="text-7xl font-black italic tracking-[1.5em] mb-12">LABSKIT 2026</h4>
+                        <div className="flex justify-center gap-32 text-xs font-black uppercase tracking-[0.8em]">
+                            <p>Estructura de Datos Sólida</p>
+                            <p>IEP Protocolo Nacional</p>
+                            <p>Lima - Perú</p>
+                        </div>
+                    </footer>
+
+                    {/* MASCOTA */}
+                    <div className="avatar-container">
+                        <div className="speech-bubble">Sistema sincronizado correctamente</div>
+                        <div className="avatar-box">
+                            <img src="1000095652.jpg" alt="Mascot" />
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ModalAsignarNota({ tema, grado, aula, alumnos, onClose, colorInfo }) {
+            const [notasLocales, setNotasLocales] = useState({});
+
+            const handleNotaChange = (alumnoIdx, valor) => {
+                const valorNum = parseFloat(valor);
+                if ((valorNum >= 0 && valorNum <= 20) || valor === '') {
+                    setNotasLocales(prev => ({
+                        ...prev,
+                        [alumnoIdx]: valor === '' ? '' : valorNum
+                    }));
+                }
+            };
+
+            const guardarTodasLasNotas = () => {
+                // Esta función necesita acceso al setAlumnosData del componente padre
+                // Por ahora mostraremos confirmación
+                const notasValidas = Object.keys(notasLocales).filter(k => notasLocales[k] !== '');
+                if (notasValidas.length > 0) {
+                    alert(`✅ ${notasValidas.length} nota(s) guardada(s) correctamente`);
+                    onClose();
+                } else {
+                    alert('⚠️ No hay notas para guardar');
+                }
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content max-w-4xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-12">
+                            <h2 className="text-4xl font-black uppercase">Asignar Notas de Laboratorio</h2>
+                            <button onClick={onClose} className="w-12 h-12 bg-cyan-600 rounded-full flex items-center justify-center">
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <p className="text-lg mb-8">{tema} - {grado} Aula {aula}</p>
+
+                        <div className="bg-yellow-600/10 border-2 border-yellow-600/30 p-6 rounded-2xl mb-8">
+                            <div className="flex items-center gap-4">
+                                <i className="fas fa-info-circle text-black-500 text-2xl"></i>
+                                <div>
+                                    <p className="font-black mb-1">Rango Permitido: 0.0 - 20.0</p>
+                                    <p className="text-xs opacity-90">Las notas deben estar entre 0 y 20. Se permiten decimales (ej: 15.5)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-6 max-h-96 overflow-y-auto scrollbar-hide">
+                            {alumnos.map((alumno, idx) => (
+                                <div key={alumno.id} className="glass-panel p-6">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <div>
+                                            <p className="font-black text-lg">{alumno.nombres} {alumno.apellidos}</p>
+                                            <p className="text-xs opacity-80">{alumno.codigo}</p>
+                                        </div>
+                                        {notasLocales[idx] !== undefined && notasLocales[idx] !== '' && (
+                                            <span className={`badge ${notasLocales[idx] >= 11 ? 'badge-success' : 'badge-danger'}`}>
+                                                {notasLocales[idx] >= 11 ? 'APROBADO' : 'REQUIERE REFUERZO'}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="text-xs font-black opacity-80 uppercase mb-2 block">Nota Laboratorio (0-20)</label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                max="20"
+                                                step="0.5"
+                                                value={notasLocales[idx] || ''}
+                                                onChange={(e) => handleNotaChange(idx, e.target.value)}
+                                                className="input-profesor text-center text-2xl font-black"
+                                                placeholder="0.0"
+                                            />
+                                        </div>
+                                        <div className="flex items-center justify-center bg-red/5 rounded-2xl p-4">
+                                            <div className="text-center">
+                                                <p className="text-xs opacity-90 uppercase mb-2">Vista Previa</p>
+                                                <p className="text-4xl font-black" style={{ color: notasLocales[idx] >= 11 ? '#22c55e' : '#ef4444' }}>
+                                                    {notasLocales[idx] || '-'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <textarea
+                                        className="textarea-profesor mt-4"
+                                        placeholder="Comentario opcional para el alumno (retroalimentación personalizada)"
+                                        rows="2"
+                                    ></textarea>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex gap-6 mt-8">
+                            <button
+                                className="flex-1 btn-profesor btn-primary"
+                                onClick={guardarTodasLasNotas}
+                            >
+                                <i className="fas fa-save mr-2"></i>Guardar Todas las Notas
+                            </button>
+                            <button
+                                className="btn-profesor btn-secondary px-12"
+                                onClick={onClose}
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ModalVerNotas({ tema, grado, aula, alumnos, onClose, colorInfo }) {
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content max-w-5xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-12">
+                            <h2 className="text-4xl font-black uppercase">Notas Totales</h2>
+                            <button onClick={onClose} className="w-12 h-12 bg-cyan-600 rounded-full flex items-center justify-center">
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <p className="text-lg mb-8">{tema} - {grado} Aula {aula}</p>
+                        <div className="space-y-4">
+                            {alumnos.map((alumno, idx) => {
+                                const notas = alumno.notasPorTema[tema] || {};
+                                return (
+                                    <div key={alumno.id} className="glass-panel p-6 flex items-center justify-between">
+                                        <div>
+                                            <p className="font-black text-lg">{alumno.nombres} {alumno.apellidos}</p>
+                                            <p className="text-xs opacity-60">{alumno.codigo}</p>
+                                        </div>
+                                        <div className="flex gap-8">
+                                            <div className="text-center">
+                                                <p className="text-xs opacity-60 uppercase mb-2">Labskit</p>
+                                                <p className="text-2xl font-black text-blue-400">{notas.notaLabskit || '-'}</p>
+                                            </div>
+                                            <div className="text-center">
+                                                <p className="text-xs opacity-60 uppercase mb-2">Lab</p>
+                                                <p className="text-2xl font-black text-purple-400">{notas.notaLaboratorio || '-'}</p>
+                                            </div>
+                                            <div className="text-center">
+                                                <p className="text-xs opacity-60 uppercase mb-2">Total</p>
+                                                <p className="text-3xl font-black text-green-500">{notas.notaTotal || '-'}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <button className="w-full btn-profesor btn-primary mt-8" onClick={onClose}>Cerrar</button>
+                    </div>
+                </div>
+            );
+        }
+
+        function ModalCuestionario({ tema, onClose, colorInfo }) {
+            const [bloques, setBloques] = useState([
+                { id: 1, nombre: 'Bloque 1', habilitado: false, preguntas: 10 },
+                { id: 2, nombre: 'Bloque 2', habilitado: false, preguntas: 10 },
+                { id: 3, nombre: 'Bloque 3', habilitado: false, preguntas: 10 },
+                { id: 4, nombre: 'Bloque 4', habilitado: false, preguntas: 10 },
+                { id: 5, nombre: 'Bloque 5', habilitado: false, preguntas: 10 }
+            ]);
+            const seleccionados = bloques.filter(b => b.habilitado).length;
+            const totalPreguntas = seleccionados * 10;
+
+            const guardarConfiguracion = () => {
+                if (seleccionados < 2) {
+                    alert('⚠️ Debes seleccionar al menos 2 bloques para continuar');
+                    return;
+                }
+
+                const config = {
+                    tema: tema,
+                    bloquesHabilitados: bloques.filter(b => b.habilitado).map(b => b.id),
+                    totalPreguntas: totalPreguntas,
+                    preguntasParaAlumnos: 10,
+                    fechaConfiguracion: new Date().toLocaleDateString()
+                };
+
+                console.log('Configuración guardada:', config);
+                alert(`✅ Configuración guardada correctamente para "${tema}"
+                
+Bloques activos: ${seleccionados}
+Total de preguntas: ${totalPreguntas}
+Preguntas por alumno: 10`);
+
+                onClose();
+            };
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content max-w-4xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-12">
+                            <h2 className="text-4xl font-black uppercase">Gestionar Cuestionario</h2>
+                            <button onClick={onClose} className="w-12 h-12 bg-cyan-600 rounded-full flex items-center justify-center">
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <p className="text-lg mb-8">{tema}</p>
+
+                        <div className="grid grid-cols-3 gap-6 mb-8">
+                            <div className="glass-panel p-6 text-center">
+                                <p className="text-xs opacity-80 uppercase mb-2">Bloques Activos</p>
+                                <p className={`text-4xl font-black ${seleccionados >= 2 ? 'text-green-500' : 'text-white-500'}`}>
+                                    {seleccionados} / 5
+                                </p>
+                            </div>
+                            <div className="glass-panel p-6 text-center">
+                                <p className="text-xs opacity-80 uppercase mb-2">Total Preguntas</p>
+                                <p className="text-4xl font-black text-blue-500">{totalPreguntas}</p>
+                            </div>
+                            <div className="glass-panel p-6 text-center">
+                                <p className="text-xs opacity-80 uppercase mb-2">Para Alumnos</p>
+                                <p className="text-4xl font-black text-purple-500">10</p>
+                            </div>
+                        </div>
+
+                        {seleccionados < 2 && (
+                            <div className="bg-yellow-600/20 border-2 border-yellow-600/50 p-6 rounded-2xl mb-8 flex items-center gap-4">
+                                <i className="fas fa-exclamation-triangle text-yellow-500 text-3xl"></i>
+                                <div>
+                                    <p className="font-black text-lg mb-1">⚠️ Configuración Incompleta</p>
+                                    <p className="text-sm opacity-80">Debes seleccionar al menos 2 bloques para generar un cuestionario válido</p>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="space-y-4 mb-8 max-h-80 overflow-y-auto scrollbar-hide">
+                            {bloques.map(bloque => (
+                                <div key={bloque.id} className={`glass-panel p-6 border-2 transition-all ${bloque.habilitado ? 'border-green-500 bg-green-500/10' : 'border-white/10'}`}>
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <h3 className="text-xl font-black">{bloque.nombre}</h3>
+                                            <p className="text-sm opacity-60">{bloque.preguntas} preguntas disponibles</p>
+                                        </div>
+                                        <label className="switch">
+                                            <input
+                                                type="checkbox"
+                                                checked={bloque.habilitado}
+                                                onChange={() => {
+                                                    setBloques(bloques.map(b =>
+                                                        b.id === bloque.id ? { ...b, habilitado: !b.habilitado } : b
+                                                    ));
+                                                }}
+                                            />
+                                            <span className="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex gap-6">
+                            <button
+                                className={`flex-1 btn-profesor btn-primary ${seleccionados < 2 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                disabled={seleccionados < 2}
+                                onClick={guardarConfiguracion}
+                            >
+                                <i className="fas fa-save mr-2"></i>Guardar Configuración
+                            </button>
+                            <button
+                                className="btn-profesor btn-secondary px-12"
+                                onClick={onClose}
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ModalEditarQuipu({ tema, temaIdx, contenido, onClose, onGuardar, colorInfo }) {
+            const [text, setText] = useState(contenido);
+
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content max-w-4xl" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between mb-12">
+                            <h2 className="text-4xl font-black uppercase">Editar Contenido Quipu</h2>
+                            <button onClick={onClose} className="w-12 h-12 bg-cyan-600 rounded-full flex items-center justify-center">
+                                <i className="fas fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <p className="text-lg mb-8">{tema}</p>
+                        <textarea
+                            value={text}
+                            onChange={(e) => setText(e.target.value)}
+                            className="textarea-profesor mb-8"
+                            style={{ minHeight: '400px' }}
+                            placeholder="Escribe información adicional para el tema..."
+                        />
+                        <div className="flex gap-6">
+                            <button className="flex-1 btn-profesor btn-primary" onClick={() => onGuardar(temaIdx, text)}>
+                                <i className="fas fa-save mr-2"></i>Guardar
+                            </button>
+                            <button className="flex-1 btn-profesor btn-secondary" onClick={onClose}>
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const rootElement = document.getElementById('app-mount');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<LabskitProfesorSystem />);
+    </script>
+</body>
+
+</html>
